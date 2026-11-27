@@ -9,6 +9,7 @@
 	import csvAgeGender from './assets/modes_percent_age_gender.csv?raw';
 	import * as d3 from 'd3';
 	import '../../assets/global.css';
+	import HomeLink from '$lib/HomeLink.svelte';
 	import sofcLogo from "../../assets/top-logo-full.svg";
 
 	let rows = [];
@@ -25,9 +26,9 @@
 	const CHART_TITLE = 'How does Toronto travel?';
 	const CHART_SUBTITLE = 'Exploring patterns of daily travel mode share via ternary charts'
 	let chartSubtext = '';
-	const dataSource = 'Data source: Transportation Tomorrow Survey, 2022-23';
+	const dataSource = 'Data source: Transportation Tomorrow Survey, 2022/23';
 	const authorText = 'Jeff Allen, Polina Gorn';
-	const dateText = 'April 2026';
+	const dateText = 'April 30, 2026';
 
 	// Dataset registry (JSON): add entries for each CSV here
 	const DATASETS = [
@@ -483,21 +484,23 @@
 	<title>Charting mode share in Toronto via ternary charts | School of Cities</title>
 
 	<meta name="description" content="Visualizing percent of trips made by car, public transit, and active travel in the Toronto region" />
+
+	<link rel="canonical" href="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-ternary" />
 	<meta name="author" content="Jeff Allen">
 
 	<meta property="og:title" content="Charting mode share in Toronto via ternary charts | School of Cities" />
 	<meta property="og:description" content="Visualizing percent of trips made by car, public transit, and active travel in the Toronto region" />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-ternary/" />
-	<meta property="og:image" content="https://raw.githubusercontent.com/schoolofcities/ggh-transport-geography/main/static/web-card-ternary.png" />
+	<meta property="og:url" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-ternary" />
+	<meta property="og:image" content="https://schoolofcities.github.io/transportation-tomorrow-survey/web-card-ternary.png" />
 	<meta property="og:locale" content="en_CA">
 
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:site" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-ternary/" />
+	<meta name="twitter:site" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-ternary" />
 	<meta name="twitter:creator" content="@JeffAllenMaps" />
 	<meta name="twitter:title" content="Charting mode share in Toronto via ternary charts | School of Cities" />
 	<meta name="twitter:description" content="Visualizing percent of trips made by car, public transit, and active travel in the Toronto region" />
-	<meta name="twitter:image" content="https://raw.githubusercontent.com/schoolofcities/ggh-transport-geography/main/static/web-card-ternary.png" /> 
+	<meta name="twitter:image" content="https://schoolofcities.github.io/transportation-tomorrow-survey/web-card-ternary.png" /> 
 
 </svelte:head>
 
@@ -506,6 +509,8 @@
 
 
 <svelte:window on:click={() => { dropdownOpen = false; }} />
+
+<HomeLink/>
 
 <div class="chart-space">
 
@@ -760,10 +765,10 @@
 		While the chart is descriptive rather than causal, it can be used for exploratory analysis and supporting additional research. For example, planners could use these data to contextualize demographic differences in mobility as well as support corridor and station investments; researchers could use these charts as framing for deeper travel behaviour analyses or pilot projects.
 	</p>
 	<p>
-		The data for this chart comes from the  <a href="https://dmg.utoronto.ca/tts-introduction/" target="_blank">Transportation Tomorrow Survey</a> (TTS), which is a large-scale household travel survey conducted in the Greater Golden Horseshoe (south-central Ontario) every 5 years. The TTS collects detailed information on travel behaviour, including mode share, trip purpose, and demographics, making it a useful resource for transportation planning and research in the region. The latest version of the survey (which is shown on the chart here) was conducted in 2022-23, so the patterns may have shifted since, but probably not substantially.
+		The data for this chart comes from the  <a href="https://dmg.utoronto.ca/tts-introduction/" target="_blank">Transportation Tomorrow Survey</a> (TTS), which is a large-scale household travel survey conducted in the Greater Golden Horseshoe (south-central Ontario) every 5 years. The TTS collects detailed information on travel behaviour, including mode share, trip purpose, and demographics, making it a useful resource for transportation planning and research in the region. The latest version of the survey (which is shown on the chart here) was conducted in 2022/23, so the patterns may have shifted since, but probably not substantially.
 	</p>
 	<p>
-		If you are interested in maps showing mode share in the Toronto region, check out our <a href="./" target="_blank">interactive map</a> of Transportation Tomorrow Survey data, which includes mode share maps and other visualizations. We've also created a more experimental visualization of mode share across the  City of Toronto <a href="./mode-weave" target="_blank">using a "weaving-space" method</a>. Code for what is presented on this page is on <a href="https://github.com/schoolofcities/transportation-tomorrow-survey" target="_blank">GitHub</a>.
+		If you are interested in maps showing mode share in the Toronto region, check out our <a href="./map" target="_blank">interactive map</a> of Transportation Tomorrow Survey data, which includes mode share maps and other visualizations. We've also created a more experimental visualization of mode share across the  City of Toronto <a href="./mode-weave" target="_blank">using a "weaving-space" method</a>. Code for what is presented on this page is on <a href="https://github.com/schoolofcities/transportation-tomorrow-survey" target="_blank">GitHub</a>.
 	</p>
 
 </div>
@@ -790,13 +795,13 @@
 	.chart-wrap {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
+		justify-content: safe center;
 		align-items: center;
 		/* padding: 12px; */
 		position: relative;
 		min-height: 300px;
 		max-height: 1000px;
-		height: 100vh;
+		height: calc(100vh - 32px);
 		padding-top: 5px;
 	}
 

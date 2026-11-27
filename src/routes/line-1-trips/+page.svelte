@@ -1,6 +1,7 @@
 <script>
 
 	import "../../assets/global.css";
+	import HomeLink from "$lib/HomeLink.svelte";
 	import diagramImage from "./assets/line1-flows.png";
 	import networkDiagram from "./assets/network-2022.svg"
 	import networkDiagramFlat from "./assets/network-2022-flat.svg"
@@ -14,25 +15,29 @@
 	<title>Arc diagram of Yonge-University Subway Line (Line 1) trips | School of Cities</title>
 
 	<meta name="description" content="Charting out subway trips in Toronto with R and data from the Transportation Tomorrow Survey.">
+
+	<link rel="canonical" href="https://schoolofcities.github.io/transportation-tomorrow-survey/line-1-trips" />
 	<meta name="author" content="Jeff Allen">
 
 	<meta property="og:title" content="Arc diagram of Yonge-University Subway Line (Line 1) trips | School of Cities" />
 	<meta property="og:description" content="Charting out subway trips in Toronto with R and data from the Transportation Tomorrow Survey." />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://schoolofcities.github.io/transportation-tomorrow-survey/line-1-trips/" />
-	<meta property="og:image" content="https://raw.githubusercontent.com/schoolofcities/ggh-transport-geography/main/static/web-card-line1.png" />
+	<meta property="og:url" content="https://schoolofcities.github.io/transportation-tomorrow-survey/line-1-trips" />
+	<meta property="og:image" content="https://schoolofcities.github.io/transportation-tomorrow-survey/web-card-line1.png" />
 	<meta property="og:locale" content="en_CA">
 
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:site" content="https://schoolofcities.github.io/transportation-tomorrow-survey/line-1-trips/" />
+	<meta name="twitter:site" content="https://schoolofcities.github.io/transportation-tomorrow-survey/line-1-trips" />
 	<meta name="twitter:creator" content="@JeffAllenMaps" />
 	<meta name="twitter:title" content="Arc diagram of Yonge-University Subway Line (Line 1) trips | School of Cities" />
 	<meta name="twitter:description" content="Charting out subway trips in Toronto with R and data from the Transportation Tomorrow Survey." />
-	<meta name="twitter:image" content="https://raw.githubusercontent.com/schoolofcities/ggh-transport-geography/main/static/web-card-line1.png" /> 
+	<meta name="twitter:image" content="https://schoolofcities.github.io/transportation-tomorrow-survey/web-card-line1.png" /> 
 
 </svelte:head>
 
 <main>
+
+	<HomeLink/>
 
 	<div class="arc-diagram">
 		<a href={diagramImage} target="_blank">
@@ -47,7 +52,7 @@
 
 		<h1>On creating this arc diagram of Line 1 daily trips</h1>
 
-		<h3>~ <a href="https://jamaps.github.io/" target="_blank">Jeff Allen</a>, 02/2026</h3>
+		<h3>~ <a href="https://jamaps.github.io/" target="_blank">Jeff Allen</a>, February 27, 2026</h3>
 
 		<p>
 			Last March (2025), I created <a href="./line-2-trips" target="_blank">a diagram for Line 2</a> showing trip patterns during an average morning commute. Since making it, I have received several requests to make a similar <a href="https://en.wikipedia.org/wiki/Arc_diagram" target="_blank">arc diagram</a> for Line 1. I originally thought doing so would be a bit of a challenge, since the geometry for Line 1 is not a (mostly) straight line like  Line 2 – it is more like a warped 'U' or an elongated semi-circle looping from Vaughan down to Union and then up to North York. 

@@ -1,6 +1,7 @@
 <script>
 
 	import "../../assets/global.css";
+	import HomeLink from "$lib/HomeLink.svelte";
 	import diagramImage from "./assets/mode-weave.png";
 	import sofcLogo from "../../assets/top-logo-full.svg";
 
@@ -11,25 +12,29 @@
 	<title>Mapping mode share in Toronto via weaving space | School of Cities</title>
 
 	<meta name="description" content="Mapping percent of trips made by car, public transit, walking, and cycling in Toronto" />
+
+	<link rel="canonical" href="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-weave" />
 	<meta name="author" content="Jeff Allen">
 
 	<meta property="og:title" content="Mapping mode share in Toronto via weaving space | School of Cities" />
 	<meta property="og:description" content="Mapping percent of trips made by car, public transit, walking, and cycling in Toronto" />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-weave/" />
-	<meta property="og:image" content="https://raw.githubusercontent.com/schoolofcities/ggh-transport-geography/main/static/web-card-modeweave.png" />
+	<meta property="og:url" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-weave" />
+	<meta property="og:image" content="https://schoolofcities.github.io/transportation-tomorrow-survey/web-card-modeweave.png" />
 	<meta property="og:locale" content="en_CA">
 
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:site" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-weave/" />
+	<meta name="twitter:site" content="https://schoolofcities.github.io/transportation-tomorrow-survey/mode-weave" />
 	<meta name="twitter:creator" content="@JeffAllenMaps" />
 	<meta name="twitter:title" content="Mapping mode share in Toronto via weaving space | School of Cities" />
 	<meta name="twitter:description" content="Mapping percent of trips made by car, public transit, walking, and cycling in Toronto" />
-	<meta name="twitter:image" content="https://raw.githubusercontent.com/schoolofcities/ggh-transport-geography/main/static/web-card-modeweave.png" /> 
+	<meta name="twitter:image" content="https://schoolofcities.github.io/transportation-tomorrow-survey/web-card-modeweave.png" /> 
 
 </svelte:head>
 
 <main>
+
+	<HomeLink/>
 
 	<div class="mode-weave">
 		<a href={diagramImage} target="_blank">
@@ -44,7 +49,7 @@
 
 		<h1>Mapping mode share in Toronto via weaving space</h1>
 
-		<h3>~ <a href="https://jamaps.github.io/" target="_blank">Jeff Allen</a>, 2025</h3>
+		<h3>~ <a href="https://jamaps.github.io/" target="_blank">Jeff Allen</a>, June 10, 2025</h3>
 
 		<p>
 			

@@ -1,0 +1,1 @@
+import{c as o,b as f}from"./disclose-version.B-PNxfp2.js";import{b as i,Y as p,j as c,Z as d,y as h,h as m,f as u,W as _,_ as l,X as v}from"./runtime.BmnIiMAg.js";function y(e,a,...r){var n=e,s=d,t;i(()=>{s!==(s=a())&&(t&&(h(t),t=null),t=c(()=>s(n,...r)))},p),m&&(n=u)}function T(e,a){_(a,!0);var r=o(),n=l(r);y(n,()=>a.children),f(e,r),v()}export{T as L};

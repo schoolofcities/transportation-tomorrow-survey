@@ -5,8 +5,10 @@
 	import "maplibre-gl/dist/maplibre-gl.css";
 	import * as pmtiles from "pmtiles";
 	import "../assets/global.css";
-	import dotCity from "../assets/sofc-long-city.svg";
 	import sofcLogo from "../assets/top-logo-full.svg";
+	import { base } from "$app/paths";
+	import HomeLink from "./HomeLink.svelte";
+	import { choropleths } from "./layers.js";
 	import current_lines from "../data/current-lines.geo.json";
 	import future_lines from "../data/future-lines.geo.json";
 	import currentstations from "../data/current-stations.geo.json";
@@ -17,17 +19,14 @@
     import filter from "svelte-select/filter";
 
 	let PMTILES_URL = 'https://api.protomaps.com/tiles/v4.json?key=7f48bb9c6a1f1e3b';
-	let LAYERS_URL = 'map-layers.pmtiles.gz';
-	let TTS_URL = "tts2022zones_data.pmtiles.gz";
+	let LAYERS_URL = `${base}/map-layers.pmtiles`;
+	let TTS_URL = `${base}/tts2022zones_data.pmtiles`;
 	// "tts2022zones_data.pmtiles";
 	// https://schoolofcities.github.io/transportation-tomorrow-survey/tts2022zones_data.pmtiles
 	// https://github.com/schoolofcities/transportation-tomorrow-survey/blob/main/static/tts2022zones_data.pmtiles
 
 	let map = null;
 
-	let colours_yellowred = ["#f1c500", "#eca50d", "#e7861a", "#e16626", "#DC4633"];
-	let colours_greens = ['#eafffc','#6cccbe','#00a189','#067c6c','#0d534d'];
-	let colours_bluepurple = ['#cdf1ff', '#9acef4', '#6fb1ea', '#6e6db4', '#6d247a'];
 
 	const defaultMap = "% of trips by walking";
 	let mapSelected = defaultMap;
@@ -35,113 +34,8 @@
 	let data = "TTS";
 
 	let ttsZone = "";
-	let ttsValue = "NA"
 	let lastHoveredZone = null; 
 
-	const choropleths = {
-		"Population density": {
-			dataSource: "population_density",
-			breaks: [500, 1000, 4000, 7000],   
-			colours: colours_bluepurple,
-			text: "Residents per square kilometre."
-		},
-		"% low income households": {
-			dataSource: "low_income_hhlds_percent",
-			breaks: [10, 20, 30, 40],   
-			colours: colours_bluepurple,
-			text: "Percentage of households that have a before-tax income of less than $60,000."
-		},
-		"% recent immigrants": {
-			dataSource: "immig_recent",
-			breaks: [1, 5, 10, 15],   
-			colours: colours_bluepurple,
-			text: "Percentage of population that immigrated in the last 5 years or is not a permanent resident, based on the date of filling out the survey."
-		},
-		"Vehicles per household": {
-			dataSource: "veh_per_hhld",
-			breaks: [0.5, 1, 1.5, 2],   
-			colours: colours_bluepurple,
-			text: "Average number of private vehicles per household."
-		},
-		"% of households without vehicles": {
-			dataSource: "hhlds_no_veh",
-			breaks: [5, 10, 25, 50],   
-			colours: colours_bluepurple,
-			text: "Percentage of households without a private vehicle."
-		},
-		"% of residents with a driver's license": {
-			dataSource: "drivers_lic_perperson_20to75",
-			breaks: [75, 80, 85, 90],   
-			colours: colours_bluepurple,
-			text: "Percent of residents aged 20 to 75 that have a driver's license."
-		},
-		// "Transit pass per person": {
-		// 	dataSource: "transpass_perperson_6up",
-		// 	breaks: [5, 10, 15, 20],   
-		// 	colours: colours_bluepurple,
-		// 	text: "Percent of residents aged 6 and up that have a transit pass"
-		// },
-		"% of trips by bicycle": {
-			dataSource: "mode_bike",
-			breaks: [2, 4, 8, 16],   
-			colours: colours_bluepurple,
-			text: "Percentage of trips made by residents of this zone that are taken by bicycle."
-		},
-		"% of trips by walking": {
-			dataSource: "mode_walk",
-			breaks: [5, 15, 30, 50],   
-			colours: colours_bluepurple,
-			text: "Percentage of trips made by residents of this zone that are solely pedestrian/walking trips."
-		},
-		"% of trips by public transit": {
-			dataSource: "mode_transit",
-			breaks: [5, 10, 20, 30],
-			colours: colours_bluepurple,
-			text: "Percentage of trips made by residents of this zone that are by public transit. These trips can include different access and egress modes, but the main mode is public transit."
-		},
-		"% of trips by car": {
-			dataSource: "mode_drive",
-			breaks: [50, 65, 80, 90],   
-			colours: colours_bluepurple,
-			text: "Percentage of trips made by residents of this zone that are by car. These include trips as a driver or as a passenger, including all taxi/ride-share trips"
-		},
-		"Average trip distance (km)": {
-			dataSource: "trip_km_avg",
-			breaks: [5, 10, 15, 20],   
-			colours: colours_bluepurple,
-			text: "Average straight line (i.e. Euclidean) distance of trips made by households in this zone (i.e. how far do people travel on average on a per trip basis)"
-		},
-		"Trips per person": {
-			dataSource: "trips_5up_per_person",
-			breaks: [1.75, 2, 2.25, 2.5],   
-			colours: colours_bluepurple,
-			text: "Average number of trips that people make per day"
-		},
-		"Activity participation": {
-			dataSource: "activities_mean",
-			breaks: [0.8, 1, 1.2, 1.4],   
-			colours: colours_bluepurple,
-			text: "Average number of activity destinations people visit per day. (This metric has been used by researchers as an indicator of transport-related social inclusion/exclusion)."
-		},
-		"% of trips that are local trips": {
-			dataSource: "trips_less5km_percent",
-			breaks: [20, 40, 60, 80],   
-			colours: colours_bluepurple,
-			text: "Percentage of trips made by residents of this zone that are less than 5km in length. In other words, what proportion of trips do people make that are local"
-		},
-		"% of local trips by car": {
-			dataSource: "trips_less5km_percent_car",
-			breaks: [20, 40, 60, 80],   
-			colours: colours_bluepurple,
-			text: "Of trips <5km in length made by residents that live in this zone, what percent are by car. In other words, how dependent are residents on cars for local trips"
-		},
-		"% of children driven to/from school": {
-			dataSource: "children_driven_to_school",
-			breaks: [5, 20, 35, 50],   
-			colours: colours_bluepurple,
-			text: "Percent of home-school trips by children (aged 6-17) that are by car"
-		}
-	};
 
 	const items = Object.keys(choropleths).map((key) => {
 		return {
@@ -658,12 +552,23 @@
 			);
 
 			map.addLayer({
+				"id": 'fill-hover',
+				"type": 'fill',
+				'source': 'ttszones',
+				"source-layer": "tts2022zones_data",
+				"paint": {
+					'fill-color': '#F1C500',
+				},
+				"filter": ['==', 'TTS2022', ''],
+			});
+
+			map.addLayer({
 				"id": 'outline-hover',
 				"type": 'line',
 				'source': 'ttszones',
 				"source-layer": "tts2022zones_data",
 				"paint": {
-					'line-color': '#AB1368',
+					'line-color': '#000000',
 					'line-width': 2,
 				},
 				"filter": ['==', 'TTS2022', ''],
@@ -729,42 +634,52 @@
 			});
 		});
 
-		// const popup = new maplibregl.Popup({
-		// 	closeButton: false,
-		// 	closeOnClick: false
-		// });
+		const popup = new maplibregl.Popup({
+			closeButton: false,
+			closeOnClick: false,
+			offset: 12,
+			className: 'zone-popup'
+		});
 
-		
 		let lastUpdate = 0;
 		map.on('mousemove', 'ttszones', (e) => {
+			map.getCanvas().style.cursor = 'pointer';
+			popup.setLngLat(e.lngLat);
+
 			const now = performance.now();
 			if (now - lastUpdate < 100) return;
 			lastUpdate = now;
 
-			map.getCanvas().style.cursor = 'pointer';
-			
 			if (!e.features.length) return;
-			
+
 			const properties = e.features[0].properties;
 			const currentZone = properties.TTS2022;
-			
-			if (currentZone !== ttsZone) {
 
+			if (currentZone !== ttsZone) {
 				map.setFilter('outline-hover', ['==', 'TTS2022', currentZone]);
-				
-				ttsValue = (properties[choropleths[mapSelected].dataSource] >= 0) 
-					? Math.round(properties[choropleths[mapSelected].dataSource] * 10) / 10
-					: "No Data";
-				
+				map.setFilter('fill-hover', ['==', 'TTS2022', currentZone]);
 				ttsZone = currentZone;
 			}
+
+			const raw = properties[choropleths[mapSelected].dataSource];
+			const value = (raw >= 0) ? Math.round(raw * 10) / 10 : "No data";
+
+			const content = document.createElement('span');
+			const valueEl = document.createElement('strong');
+			valueEl.textContent = value;
+			const n = properties.hhld_sample;
+			content.append(`${mapSelected}: `, valueEl);
+			if (n != null) content.append(` (n = ${n})`);
+			popup.setDOMContent(content);
+			if (!popup.isOpen()) popup.addTo(map);
 		});
 
 		map.on('mouseleave', 'ttszones', () => {
 			map.getCanvas().style.cursor = '';
-			ttsValue = "no data";
 			ttsZone = "";
 			map.setFilter('outline-hover', ['==', 'TTS2022', '']);
+			map.setFilter('fill-hover', ['==', 'TTS2022', '']);
+			popup.remove();
 		});
 
 		map.on('error', (error) => {
@@ -788,13 +703,12 @@
 
 	<div id='panel'>
 
-		<img src={dotCity} alt="dot city" style="padding-left: 20px" />
+		<HomeLink/>
 
-		<h1>Greater Golden Horseshoe</h1>
-
-		<h2>Mapping information about the region's transportation geography and travel patterns via 2022/23 Transportation Tomorrow Survey data</h2>
-
-		<div id="line"></div>
+		<div class="panel-header">
+			<h1><a href="{base}/">Mapping how the Toronto region travels</a></h1>
+			<p class="subtitle">Via 2022/23 Transportation Tomorrow Survey data</p>
+		</div>
 
 		<div id="line"></div>
 
@@ -913,13 +827,6 @@
 
 		</p>
 
-		<p  class="des" style="font-size: 11px; color: #AB1368; padding-bottom; -20px">
-			Selected zone
-		</p>
-		<p class="des" style="font-size: 13px; padding: 4px; border: solid 1px #AB1368; margin-top: -10px;">
-			{mapSelected}: {ttsValue}
-		</p>
-
 		<div id="line"></div>
 
 		<div id="checkbox" class="check-box">
@@ -956,14 +863,27 @@
 
 		<div id="line"></div>
 
+		<details class="about">
+			<summary>About this interactive map and its layers...</summary>
+			<p class="notes">
+				This interactive map shows how people travel across Toronto and the wider region (the Greater Golden Horseshoe, including Peel, York, Durham, Halton, Hamilton, Niagara, Waterloo Region, Guelph, Barrie, and Peterborough), zone by zone. It covers mode share (walking, cycling, public transit, and car trips), car ownership and driver's licences, how far and how often people travel, local trips, school travel, and demographics like population density, income, and immigration.
+			</p>
+			<p class="notes">
+				All the travel and demographic data are from the <a href="https://dmg.utoronto.ca/tts-introduction/" target="_blank">2022/23 Transportation Tomorrow Survey</a> (TTS), a large household travel survey of the region. The base-map data pertaining to roads and water are from <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> via <a href="https://protomaps.com/" target="_blank">Protomaps</a>. Cycling infrastructure data are from <a href="https://chatrlab.ca/projects/can-bics-english/" target="_blank">Can-BICS (CHATR Lab)</a> and include bike lanes, cycle tracks, and trails. Transit route data are from <a href="https://www.metrolinx.com/en/about-us/open-data" target="_blank">Metrolinx</a>. All data can be downloaded from our <a href="https://github.com/schoolofcities/transportation-tomorrow-survey" target="_blank">GitHub page</a>.
+			</p>
+			<p class="notes sources">All {Object.keys(choropleths).length} map layers (click one to show it on the map):</p>
+			<dl class="layer-list">
+				{#each Object.entries(choropleths) as [name, layer]}
+					<dt><button type="button" on:click={() => layerSelect({ detail: { value: name } })}>{name}</button></dt>
+					<dd>{layer.text}</dd>
+				{/each}
+			</dl>
+		</details>
+
 		<div id="line"></div>
 
 		<p class="notes">
-			These maps were created by <a href="https://jamaps.github.io" target="_blank">Jeff Allen</a> and <a href="https://mkbs-mkbs2000.github.io/Personal-Portfolio/">Muhammad Khalis Bin Samion</a> at the <a href="https://schoolofcities.utoronto.ca/" target="_blank">School of Cities, University of Toronto</a>.
-		</p>
-
-		<p class="notes">
-			All the travel-related data are from the <a href="https://dmg.utoronto.ca/tts-introduction/" target="_blank">2022 Transportation Tomorrow Survey</a>. The base-map data pertaining to roads and water are from <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> via <a href="https://protomaps.com/" target="_blank">Protomaps</a>. Cycling infrastructure data are from <a href="https://chatrlab.ca/projects/can-bics-english/" target="_blank">Can-BICS (CHATR Lab)</a> and include bike lanes, cycle tracks, and trails. Transit route data are from <a href="https://www.metrolinx.com/en/about-us/open-data" target="_blank">Metrolinx</a>. All data can be downloaded from our <a href="https://github.com/schoolofcities/transportation-tomorrow-survey" target="_blank">GitHub page</a>.
+			These maps were created by <a href="https://jamaps.github.io" target="_blank">Jeff Allen</a> and <a href="https://mkbs-mkbs2000.github.io/Personal-Portfolio/">Muhammad Khalis Bin Samion</a> at the <a href="https://schoolofcities.utoronto.ca/" target="_blank">School of Cities, University of Toronto</a>. First published April 10, 2025.
 		</p>
 
 		<p class="notes">
@@ -974,9 +894,7 @@
 			<img 
 				src={sofcLogo} 
 				alt="School of Cities logo" 
-				style="display: block; margin: 0 auto; width: 300px; height: auto; opacity: 0.8"
-				on:mouseover={() => (event.target.style.opacity = 1)}
-   				on:mouseout={() => (event.target.style.opacity = 0.8)}
+				class="sofc-logo"
 			/>
 		</a>
 		
@@ -994,44 +912,46 @@
 	#container {
 		display: flex;
 		flex-direction: row; 
+		height: 100vh;
 	}
 
 	#panel {
 		max-width: 420px;
 		width: 100%;
 		min-width: 350px;
-		height: calc(100vh - 15px);
+		height: 100%;
+		box-sizing: border-box;
 		overflow-y: auto;
 		background-color: var(--brandWhite);
-		padding-top: 15px;
-		border-right: solid 1px var(--brandLightBlue);
+		padding-top: 0;
+		border-right: solid 1px var(--brandBlack);
 		flex-shrink: 0;
 	}
 
 	#map {
 		flex: 1;
-		height: 100vh;
+		height: 100%;
 		overflow: hidden;
 	}
 
 	@media (max-width: 840px) {
 		#container {
 			flex-direction: column;
-			height: 100vh;
 		}
 
 		#panel {
 			max-width: 840px;
 			width: 100%;
-			height: 50vh;
+			height: 50%;
 			border-right: none; 
 			order: 2;
 		}
 
 		#map {
-			border-bottom: solid 1px var(--brandLightBlue);
+			border-bottom: solid 1px var(--brandBlack);
 			width: 100%;
-			height: 50vh;
+			height: 50%;
+			flex: none;
 			order: 1;
 		}
 	}
@@ -1046,16 +966,16 @@
 		--height: 22px;
 		--item-color: #000000;
 		--border-radius: 0px;
-		--border: 1px solid #cbcbcb;
-		--border-focused: 1px solid #6FC7EA;
+		--border: 1px solid #000000;
+		--border-focused: 1px solid #000000;
 		--list-border-radius: 0px;
 		--font-size: 13.7px;
 		--font-family: Roboto;
 		--max-height: 30px;
 		--item-is-active-color: #FFFFFF;
-		--item-is-active-bg: #007FA3;
-		--chevron-color: #1E3765;
-		--item-hover-bg: #F1C500;
+		--item-is-active-bg: #000000;
+		--chevron-color: #000000;
+		--item-hover-bg: #e6e6e6;
 	}
 
 	.des {
@@ -1064,6 +984,57 @@
 		margin-right: 20px;
 		font-size: 14px;
 		line-height: 18px;
+		color: var(--brandGray90);
+	}
+
+	.about summary {
+		margin: 0 20px;
+		font-size: 14px;
+		color: var(--brandGray90);
+		cursor: pointer;
+	}
+
+	.about summary:hover {
+		text-decoration: underline;
+	}
+
+	.about[open] summary {
+		margin-bottom: 8px;
+	}
+
+	.layer-list {
+		margin: 8px 20px 0 20px;
+		font-size: 13px;
+		line-height: 17px;
+		color: var(--brandGray90);
+	}
+
+	.layer-list dt {
+		margin-top: 8px;
+	}
+
+	.layer-list dt button {
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		font-weight: normal;
+		color: var(--brandBlack);
+		text-decoration: underline;
+		cursor: pointer;
+		text-align: left;
+	}
+
+	.layer-list dt button:hover {
+		color: var(--brandGray70);
+	}
+
+	.sources {
+		margin-top: 14px !important;
+	}
+
+	.layer-list dd {
+		margin: 2px 0 0 0;
 	}
 
 	.notes {
@@ -1072,6 +1043,7 @@
 		margin-right: 20px;
 		font-size: 13px;
 		line-height: 17px;
+		color: var(--brandGray90);
 	}
 
 	#checkbox {
@@ -1080,25 +1052,100 @@
 
 	svg .legend-label {
 		font-size: 15px;
-		fill: var(--brandDarkBlue);
+		fill: var(--brandGray90);
 	}
 
 	.label-format {
 		font-size: 14px;
 		line-height: 18px;
-		color: var(--brandDarkBlue);
+		color: var(--brandGray90);
 	}
 
 	#line {
 		height: 1px;
 		width: 100%;
-		background-color: var(--brandLightBlue);
-		margin-top: 10px;
-		margin-bottom: 10px
+		background-color: var(--brandBlack);
+		margin-top: 16px;
+		margin-bottom: 16px
 	}
 
-	img:hover {
-		opacity: 1;
+	.panel-header {
+		padding: 20px 20px 0 20px;
+	}
+
+	.panel-header h1 a {
+		color: var(--brandGray90) !important;
+		text-decoration: none !important;
+	}
+
+	.panel-header h1 {
+		margin: 0;
+		padding: 0 0 8px 0;
+		font-size: 26px;
+		line-height: 35px;
+		color: var(--brandGray90);
+		border-bottom: solid 1px var(--brandGray);
+	}
+
+	.panel-header .subtitle {
+		margin: 12px 0 0 0;
+		font-family: Roboto, sans-serif;
+		font-size: 14px;
+		line-height: 18px;
+	}
+
+	#panel p {
+		color: var(--brandGray90);
+	}
+
+	#panel a {
+		color: var(--brandBlack);
+		text-decoration: underline;
+	}
+
+	#panel a:hover {
+		color: var(--brandGray70);
+	}
+
+	.check-box-item {
+		accent-color: var(--brandBlack);
+	}
+
+	:global(.zone-popup .maplibregl-popup-content) {
+		padding: 4px 8px;
+		border: solid 1px var(--brandBlack);
+		border-radius: 0;
+		box-shadow: none;
+		font-family: Roboto, sans-serif;
+		font-size: 13px;
+		color: var(--brandGray90);
+	}
+
+	:global(.zone-popup strong) {
+		font-family: TradeGothicBold, sans-serif;
+		font-weight: normal;
+		font-size: 15px;
+		color: var(--brandBlack);
+	}
+
+		:global(.zone-popup .maplibregl-popup-tip) {
+		display: none;
+	}
+
+	:global(.zone-popup) {
+		pointer-events: none;
+	}
+
+	.sofc-logo {
+		display: block;
+		margin: 20px auto 0 auto;
+		width: 300px;
+		height: auto;
+		filter: brightness(0);
+	}
+
+	.sofc-logo:hover {
+		opacity: 0.8;
 	}
 
 </style>
