@@ -16,7 +16,8 @@
 		image: "web-card.png",
 		title: "Interactive map",
 		text: "Explore mode share, trip patterns, demographics, transit, and cycling infrastructure across the Greater Golden Horseshoe, zone by zone.",
-		published: "2025-04-10"
+		published: "2025-04-10",
+		authors: ["Jeff Allen", "Muhammad Khalis Bin Samion"]
 	};
 
 	// "2026-04-30" -> "April 30, 2026"
@@ -31,28 +32,32 @@
 			image: "web-card-ternary.png",
 			title: "How does Toronto travel?",
 			text: "Exploring patterns of daily travel mode share by place and demographic group via ternary charts.",
-			published: "2026-04-30"
+			published: "2026-04-30",
+			authors: ["Jeff Allen", "Polina Gorn"]
 		},
 		{
 			href: "line-1-trips",
 			image: "web-card-line1.png",
 			title: "Line 1 daily trips",
 			text: "An arc diagram of trips between stations on the Yonge-University subway line.",
-			published: "2026-02-27"
+			published: "2026-02-27",
+			authors: ["Jeff Allen"]
 		},
 		{
 			href: "mode-weave",
 			image: "web-card-modeweave.png",
 			title: "Mode share via weaving space",
 			text: "Mapping walking, cycling, transit, and car trips across the City of Toronto, woven together into one map.",
-			published: "2025-06-10"
+			published: "2025-06-10",
+			authors: ["Jeff Allen"]
 		},
 		{
 			href: "line-2-trips",
 			image: "web-card-line2.png",
 			title: "Line 2 morning peak trips",
 			text: "An arc diagram of morning rush-hour trips between stations on the Bloor-Danforth subway line.",
-			published: "2025-04-01"
+			published: "2025-04-01",
+			authors: ["Jeff Allen"]
 		}
 	];
 
@@ -72,7 +77,8 @@
 			"name": item.title,
 			"description": item.text,
 			"url": URL + item.href,
-			"datePublished": item.published
+			"datePublished": item.published,
+			"author": item.authors.map((name) => ({ "@type": "Person", "name": name }))
 		}))
 	};
 
@@ -123,7 +129,7 @@
 		<div class="card-text">
 			<span class="card-title">{feature.title}</span>
 			<p>{feature.text}</p>
-			<span class="card-date">{formatDate(feature.published)}</span>
+			<span class="card-date">{feature.authors.join(" & ")} ___ {formatDate(feature.published)}</span>
 		</div>
 	</a>
 
@@ -134,7 +140,7 @@
 				<div class="card-text">
 					<span class="card-title">{post.title}</span>
 					<p>{post.text}</p>
-					<span class="card-date">{formatDate(post.published)}</span>
+					<span class="card-date">{post.authors.join(" & ")} ___ {formatDate(post.published)}</span>
 				</div>
 			</a>
 		{/each}
@@ -260,7 +266,9 @@
 
 	.card-date {
 		display: block;
-		margin-top: 8px;
+		margin-top: 10px;
+		padding-top: 8px;
+		border-top: solid 1px #ececec;
 		font-size: 12px;
 		color: var(--brandGray70);
 	}
